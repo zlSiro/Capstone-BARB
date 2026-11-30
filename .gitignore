@@ -21,3 +21,10 @@ docs/CREDENCIALES_DEMO.md
 
 # Backups de BD (datos reales)
 *.dump
+
+# Salidas/prompts locales de Claude
+Claude outputs/
+
+# Python cache
+__pycache__/
+*.py[oc]

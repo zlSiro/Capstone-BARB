@@ -47,6 +47,8 @@ ignore = ["B008"]
 "src/barb/core/permissions.py" = ["E501"]
 # Migraciones ya aplicadas: mensajes SQL largos no se reformatean.
 "migrations/versions/*.py" = ["E501"]
+# Script de conciliación: SQL espejo de stats.py/work_orders.py en una línea por consulta.
+"scripts/conciliar_reportes.py" = ["E501"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
