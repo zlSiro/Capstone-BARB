@@ -1,5 +1,7 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { WorkOrder } from '../../../../core/models';
 import { OtDetailSheetComponent } from './ot-detail-sheet.component';
@@ -49,5 +51,90 @@ describe('OtDetailSheetComponent: origen de la OT', () => {
     const el = render(orden({ aviso_falla_id: null, numero_aviso: null }));
     expect(el.querySelector('[data-testid="modal-badge"]')).toBeNull();
     expect(el.textContent).toContain('OT-2026-0042');
+  });
+
+  it('cuando la OT no tiene fotos no muestra la sección de evidencia fotográfica', () => {
+    const el = render(orden({ photos: [] }));
+    expect(el.querySelector('[data-testid="ot-fotos-seccion"]')).toBeNull();
+  });
+
+  it('cuando la OT tiene fotos adjuntas las descarga con la sesión y las muestra', () => {
+    const createUrlSpy = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:http://localhost/ot-foto-1');
+    const revokeSpy = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+
+    TestBed.configureTestingModule({
+      imports: [OtDetailSheetComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(OtDetailSheetComponent);
+    fixture.componentRef.setInput(
+      'order',
+      orden({
+        photos: [
+          {
+            id: 9,
+            ot_id: 42,
+            file_name: 'ot_abc.png',
+            original_name: 'falla-motor.png',
+            content_type: 'image/png',
+            file_path: 'work-orders/OT-2026-0042/ot_abc.png',
+            created_at: '2026-10-28T12:00:00Z',
+          },
+        ],
+      }),
+    );
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('[data-testid="ot-fotos-seccion"]')).not.toBeNull();
+
+    const req = http.expectOne((r) => r.url.endsWith('/work-orders/OT-2026-0042/photos/9'));
+    req.flush(new Blob(['img'], { type: 'image/png' }));
+    fixture.detectChanges();
+
+    const img = el.querySelector('[data-testid="ot-fotos-seccion"] img') as HTMLImageElement | null;
+    expect(img).not.toBeNull();
+    expect(img!.alt).toBe('falla-motor.png');
+    expect(el.textContent).toContain('falla-motor.png');
+
+    fixture.destroy();
+    http.verify();
+    createUrlSpy.mockRestore();
+    revokeSpy.mockRestore();
+  });
+
+  it('si la foto de la OT ya no está disponible muestra un aviso claro', () => {
+    TestBed.configureTestingModule({
+      imports: [OtDetailSheetComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(OtDetailSheetComponent);
+    fixture.componentRef.setInput(
+      'order',
+      orden({
+        photos: [
+          {
+            id: 10,
+            ot_id: 42,
+            file_name: 'ot_missing.png',
+            original_name: 'perdida.png',
+            content_type: 'image/png',
+            file_path: 'work-orders/OT-2026-0042/ot_missing.png',
+            created_at: '2026-10-28T12:00:00Z',
+          },
+        ],
+      }),
+    );
+    fixture.detectChanges();
+
+    const req = http.expectOne((r) => r.url.endsWith('/work-orders/OT-2026-0042/photos/10'));
+    req.flush(new Blob(['no']), { status: 404, statusText: 'Not Found' });
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('La foto ya no está disponible.');
+    http.verify();
   });
 });

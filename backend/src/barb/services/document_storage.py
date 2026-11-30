@@ -31,8 +31,26 @@ class StorageError(RuntimeError):
     """Fallo al leer/escribir el almacenamiento externo."""
 
 
+def _validate_object_path(object_path: str) -> str:
+    """Normaliza una ruta relativa dentro del storage y rechaza escapes (`..` o rutas absolutas)."""
+    clean = (object_path or "").strip().replace("\\", "/").lstrip("/")
+    parts = [p for p in clean.split("/") if p]
+    if not parts or any(p in (".", "..") for p in parts):
+        raise StorageError("Ruta de almacenamiento inválida.")
+    return "/".join(parts)
+
+
 def _object_path(empresa_id: int, stored_name: str) -> str:
     return f"documentos/{empresa_id}/{stored_name}"
+
+
+def _disk_path_for(object_path: str) -> Path:
+    clean = _validate_object_path(object_path)
+    base = settings.upload_dir.resolve()
+    target = (base / clean).resolve()
+    if not target.is_relative_to(base):
+        raise StorageError("Ruta de almacenamiento fuera de upload_dir.")
+    return target
 
 
 def _disk_path(empresa_id: int, stored_name: str) -> Path:
@@ -135,3 +153,61 @@ async def delete_document_file(empresa_id: int, stored_name: str) -> None:
         await _delete_from_supabase(empresa_id, stored_name)
     else:
         await _delete_from_disk(empresa_id, stored_name)
+
+
+async def save_storage_file(object_path: str, data: bytes, content_type: str | None = None) -> str:
+    """Guarda un archivo arbitrario (ej. fotos de avisos u OTs) en Supabase Storage o disco local."""
+    clean = _validate_object_path(object_path)
+    if settings.storage_configurado:
+        resp = await _supabase_request("POST", clean, content=data, content_type=content_type)
+        if resp.status_code >= 400:
+            raise StorageError(
+                f"Supabase Storage rechazó el archivo (HTTP {resp.status_code}). "
+                f"Verifica que el bucket '{settings.supabase_bucket}' exista en el panel de Supabase."
+            )
+        return clean
+
+    import asyncio
+
+    logger.warning(
+        "SUPABASE_URL/SERVICE_ROLE_KEY sin configurar: guardando en disco local (efímero en Render). Ruta=%s",
+        clean,
+    )
+    target = _disk_path_for(clean)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    await asyncio.to_thread(target.write_bytes, data)
+    return clean
+
+
+async def read_storage_file(object_path: str) -> bytes | None:
+    """Lee un archivo desde Supabase Storage o disco local. Devuelve None si no existe."""
+    clean = _validate_object_path(object_path)
+    if settings.storage_configurado:
+        resp = await _supabase_request("GET", clean)
+        if resp.status_code == 404:
+            return None
+        if resp.status_code >= 400:
+            raise StorageError(f"Supabase Storage no pudo leer el archivo (HTTP {resp.status_code}).")
+        return resp.content
+
+    import asyncio
+
+    target = _disk_path_for(clean)
+    if not target.is_file():
+        return None
+    return await asyncio.to_thread(target.read_bytes)
+
+
+async def delete_storage_file(object_path: str) -> None:
+    """Elimina un archivo del storage activo; tolerante si ya no existe."""
+    clean = _validate_object_path(object_path)
+    if settings.storage_configurado:
+        resp = await _supabase_request("DELETE", clean)
+        if resp.status_code >= 400 and resp.status_code != 404:
+            raise StorageError(f"Supabase Storage no pudo eliminar el archivo (HTTP {resp.status_code}).")
+        return
+
+    import asyncio
+
+    target = _disk_path_for(clean)
+    await asyncio.to_thread(target.unlink, True)

@@ -36,4 +36,11 @@ export class WorkOrdersService {
   delete(numeroOt: string) {
     return this.http.delete(`${this.apiUrl}/work-orders/${numeroOt}`);
   }
+
+  /** Descarga una foto adjunta de una OT como blob autenticado. */
+  photo(numeroOt: string, fotoId: number) {
+    return this.http.get(`${this.apiUrl}/work-orders/${encodeURIComponent(numeroOt)}/photos/${fotoId}`, {
+      responseType: 'blob',
+    });
+  }
 }
