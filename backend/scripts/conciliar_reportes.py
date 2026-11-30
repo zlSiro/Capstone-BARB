@@ -21,7 +21,7 @@ Seguridad
 Uso (backend en http://localhost:9000, base migrada y sembrada):
 
     export BARB_CRED_SUPERVISOR='supervisor@…:…'   # formato correo:clave, una por perfil (de la empresa A)
-    uv run --project backend python tools/conciliacion-reportes/conciliar.py
+    cd backend && uv run python scripts/conciliar_reportes.py
 
 Escribe `docs/reportes/CONCILIACION.md` con las tablas, el SQL usado, la fecha y las observaciones del backend.
 """
@@ -42,8 +42,9 @@ from urllib.parse import urlparse
 import psycopg
 from psycopg.rows import dict_row
 
-RAIZ = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(RAIZ / "backend" / "src"))
+BACKEND = Path(__file__).resolve().parents[1]
+RAIZ = BACKEND.parent
+sys.path.insert(0, str(BACKEND / "src"))
 
 from barb.core.config import settings  # noqa: E402  (solo para leer DATABASE_URL, sla_target_minutes y las constantes)
 from barb.routers import stats as backend_stats  # noqa: E402  (constantes y `_disponibilidad` del propio backend)
@@ -541,8 +542,9 @@ class Conciliador:
             " COUNT(*) AS total FROM orden_trabajo ot WHERE TRUE" + SCOPE, {"e": e, "pl": None, "di": None, "ma": None})
         sin_planta = self.bd.uno("obs_planta", "SELECT COUNT(*) AS n FROM maquina WHERE planta_id IS NULL")["n"]
         n_ot = len(self.get("gerente", "/api/work-orders")[1])
-        linea_plant = next((i for i, ln in enumerate((RAIZ / "backend/src/barb/routers/work_orders.py").read_text(encoding="utf-8").splitlines(), 1) if 'row.get("planta_id") or 1' in ln), None)
-        linea_vacio = next((i for i, ln in enumerate((RAIZ / "backend/src/barb/routers/work_orders.py").read_text(encoding="utf-8").splitlines(), 1) if "Error al listar órdenes de trabajo" in ln), None)
+        lineas_ot = (BACKEND / "src/barb/routers/work_orders.py").read_text(encoding="utf-8").splitlines()
+        linea_plant = next((i for i, ln in enumerate(lineas_ot, 1) if 'row.get("planta_id") or 1' in ln), None)
+        linea_vacio = next((i for i, ln in enumerate(lineas_ot, 1) if "Error al listar órdenes de trabajo" in ln), None)
         return [
             f"**Disponibilidad con «histórico».** Con `days` nulo, `financial-impact` usa 365 días × 24 h como denominador, pero el downtime suma TODO el historial. "
             f"En esta base: el backend entrega {hist} % y, con el downtime de los últimos 365 días, daría {con_365} %. El reporte muestra el valor tal cual y lo rotula «ventana de 365 días». No se corrigió (`stats.py`, `dias_periodo`).",
@@ -622,7 +624,7 @@ def escribir(c: Conciliador, observaciones: list[str]) -> tuple[int, int]:
         "# desde la raíz del repo, con una variable «correo:clave» por perfil (las credenciales de demo están en el encabezado de backend/seeds/02_maestros.sql)",
         "export BARB_CRED_SUPERVISOR=... BARB_CRED_ENGINEER=... BARB_CRED_GERENTE=... BARB_CRED_ADMIN=... BARB_CRED_OPERADOR=... BARB_CRED_TECNICO=...",
         "export BARB_CRED_OTRA_EMPRESA=...                      # un gerente de OTRA empresa",
-        "uv run --project backend python tools/conciliacion-reportes/conciliar.py",
+        "cd backend && uv run python scripts/conciliar_reportes.py",
         "```",
         "",
     ]

@@ -17,7 +17,7 @@ uv run fastapi dev src/barb/main.py --port 9000        # en otra terminal
 # desde la raíz del repo, con una variable «correo:clave» por perfil (las credenciales de demo están en el encabezado de backend/seeds/02_maestros.sql)
 export BARB_CRED_SUPERVISOR=... BARB_CRED_ENGINEER=... BARB_CRED_GERENTE=... BARB_CRED_ADMIN=... BARB_CRED_OPERADOR=... BARB_CRED_TECNICO=...
 export BARB_CRED_OTRA_EMPRESA=...                      # un gerente de OTRA empresa
-uv run --project backend python tools/conciliacion-reportes/conciliar.py
+cd backend && uv run python scripts/conciliar_reportes.py
 ```
 
 ## R1
