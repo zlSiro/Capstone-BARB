@@ -29,9 +29,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
-import anyio
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, UploadFile
 from pydantic import ValidationError
 from starlette.datastructures import UploadFile as StarletteUploadFile
 
@@ -49,6 +47,7 @@ from barb.routers.work_orders import (
     visibles_para,
 )
 from barb.schemas.avisos import AvisoCreateRequest, AvisoDescartarRequest, AvisoGenerarOtRequest
+from barb.services.document_storage import delete_storage_file, read_storage_file, save_storage_file
 from barb.services.files import ALLOWED_IMAGE_CONTENT_TYPES, MAX_IMAGE_BYTES, attach_existing_photo_to_ot, is_valid_image
 from barb.services.realtime import EVENT_OT_CREATED, VISIBLE_A, publish_safe
 from barb.utils import iso_z
@@ -187,21 +186,20 @@ async def _leer_aviso(request: Request) -> tuple[AvisoCreateRequest, tuple[bytes
         raise HTTPException(status_code=422, detail=json.loads(exc.json(include_url=False, include_context=False))) from exc
 
 
-async def _guardar_foto(aviso_id: int, contenido: bytes, archivo: UploadFile) -> tuple[Path, dict]:
-    """Escribe la foto en disco. Devuelve el archivo y los valores de las columnas `foto_*`."""
+async def _guardar_foto(aviso_id: int, contenido: bytes, archivo: UploadFile) -> tuple[str, dict]:
+    """Guarda la foto en el storage activo (Supabase o disco local). Devuelve la ruta relativa y `foto_*`."""
     original = Path(archivo.filename or "foto").name
-    directorio = settings.upload_dir / "avisos" / str(aviso_id)
-    directorio.mkdir(parents=True, exist_ok=True)
     guardado = f"aviso_{aviso_id}_{datetime.now(UTC).strftime('%Y%m%d%H%M%S%f')}{Path(original).suffix.lower() or '.bin'}"
-    destino = directorio / guardado
-    await anyio.to_thread.run_sync(destino.write_bytes, contenido)
+    content_type = (archivo.content_type or "").strip().lower()
+    ruta = f"avisos/{aviso_id}/{guardado}"
+    await save_storage_file(ruta, contenido, content_type)
     columnas = {
         "foto_nombre": original,
         "foto_archivo": guardado,
-        "foto_content_type": (archivo.content_type or "").strip().lower(),
-        "foto_ruta": f"avisos/{aviso_id}/{guardado}",  # relativa a upload_dir
+        "foto_content_type": content_type,
+        "foto_ruta": ruta,  # relativa a upload_dir / bucket
     }
-    return destino, columnas
+    return ruta, columnas
 
 
 def _ruta_de_foto(foto: dict) -> Path:
@@ -222,7 +220,7 @@ async def reportar_falla(request: Request, sesion: dict = Depends(get_sesion_act
     payload, foto = await _leer_aviso(request)
     await _ensure_machine_exists(payload.maquina_id, resolver_empresa(sesion))
 
-    guardada: Path | None = None
+    guardada: str | None = None
     try:
         async with transaction() as cur:
             await cur.execute(
@@ -253,9 +251,12 @@ async def reportar_falla(request: Request, sesion: dict = Depends(get_sesion_act
                 {"numero": f"{PREFIJO}{datetime.now(UTC).year}-{aviso_id:04d}", "id": aviso_id, **columnas_foto},
             )
     except Exception as e:
-        # Si la transacción se revirtió, no debe quedar la foto huérfana en disco.
+        # Si la transacción se revirtió, no debe quedar la foto huérfana en el storage.
         if guardada is not None:
-            guardada.unlink(missing_ok=True)
+            try:
+                await delete_storage_file(guardada)
+            except Exception:
+                pass
         logger.exception("Error al registrar el aviso de falla")
         raise HTTPException(status_code=500, detail="Error interno al registrar el aviso de falla.") from e
     return _serializar(await _cargar(aviso_id, sesion))
@@ -286,12 +287,12 @@ async def obtener_foto_aviso(aviso_id: int, sesion: dict = Depends(get_sesion_ac
     foto = _foto_de(await _cargar(aviso_id, sesion))
     if not foto:
         raise HTTPException(status_code=404, detail="Este aviso no tiene foto.")
-    ruta = _ruta_de_foto(foto)
-    if not ruta.is_file():
-        # El disco de Render es efímero: la foto puede haberse perdido tras un redespliegue.
+    _ruta_de_foto(foto)
+    contenido = await read_storage_file(foto["ruta"])
+    if contenido is None:
         raise HTTPException(status_code=404, detail="La foto ya no está disponible.")
-    return FileResponse(
-        ruta,
+    return Response(
+        content=contenido,
         media_type=foto["content_type"],
         headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=3600"},
     )
@@ -361,8 +362,9 @@ async def generar_ot(aviso_id: int, payload: AvisoGenerarOtRequest, sesion: dict
     foto = _foto_de(aviso)
     if foto:
         try:
+            _ruta_de_foto(foto)
             await attach_existing_photo_to_ot(
-                numero_ot, ot_id, _ruta_de_foto(foto), foto["original_name"], foto["content_type"], settings.upload_dir
+                numero_ot, ot_id, foto["ruta"], foto["original_name"], foto["content_type"], settings.upload_dir
             )
         except Exception:
             logger.exception("No se pudo adjuntar la foto del aviso %s a la OT %s", aviso_id, numero_ot)

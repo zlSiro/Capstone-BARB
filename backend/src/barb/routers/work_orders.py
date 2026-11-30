@@ -5,7 +5,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, UploadFile
 from psycopg import errors as pg_errors
 from starlette.datastructures import UploadFile as StarletteUploadFile
 
@@ -30,7 +30,7 @@ from barb.core.work_order_states import (
     transiciones_posibles,
 )
 from barb.schemas.work_orders import WorkOrderAssignRequest, WorkOrderStatusRequest
-from barb.services.files import delete_ot_files, save_ot_photos
+from barb.services.files import delete_ot_files, read_ot_photo, save_ot_photos
 from barb.services.realtime import EVENT_OT_CREATED, EVENT_OT_DELETED, EVENT_OT_STATUS_CHANGED, VISIBLE_A, publish_safe
 from barb.utils import (
     humanize_status,
@@ -239,6 +239,33 @@ async def get_work_order(numero_ot: str, sesion: dict = Depends(get_sesion_actua
     photos = await fetch_work_order_photos(int(row["ot_id"]))
     history = await fetch_status_history(int(row["ot_id"]))
     return row_to_work_order(row, photos=photos, rol=sesion["rol"], history=history, usuario_id=sesion["usuario_id"])
+
+
+@router.get("/api/work-orders/{numero_ot}/photos/{foto_id}", dependencies=[Depends(require_auth)])
+@router.get("/api/work_orders/{numero_ot}/photos/{foto_id}", dependencies=[Depends(require_auth)])
+async def get_work_order_photo(numero_ot: str, foto_id: int, sesion: dict = Depends(get_sesion_actual)):
+    """Descarga una foto adjunta de una OT respetando la misma visibilidad que el detalle de la OT."""
+    row = await fetch_work_order_row(numero_ot, resolver_empresa(sesion), sesion)
+    if not row:
+        raise HTTPException(status_code=404, detail="OT no encontrada.")
+    foto = await fetch_one(
+        """
+        SELECT content_type, file_path
+        FROM ot_foto
+        WHERE ot_foto_id = %(foto_id)s AND ot_id = %(ot_id)s
+        """,
+        {"foto_id": foto_id, "ot_id": int(row["ot_id"])},
+    )
+    if not foto:
+        raise HTTPException(status_code=404, detail="Foto no encontrada.")
+    contenido = await read_ot_photo(foto["file_path"], settings.upload_dir)
+    if contenido is None:
+        raise HTTPException(status_code=404, detail="La foto ya no está disponible.")
+    return Response(
+        content=contenido,
+        media_type=foto["content_type"],
+        headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=3600"},
+    )
 
 
 # El supervisor cambia estados; el técnico asignado solo inicia y envía a validación su OT (se valida dentro del endpoint).

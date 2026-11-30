@@ -4,6 +4,7 @@ import { Component, computed, input, output } from '@angular/core';
 import { WorkOrder } from '../../../../core/models';
 import { ModalComponent } from '../../../../shared/components/ui/modal/modal.component';
 import { priorityMeta, roleLabel, tipoLabel } from '../../utils/work-order-labels';
+import { OtPhotoComponent } from '../ot-photo/ot-photo.component';
 import { OtStatusBadgeComponent } from '../ot-status-badge/ot-status-badge.component';
 import { OtStatusSelectComponent, StatusChangeRequest } from '../ot-status-select/ot-status-select.component';
 
@@ -11,7 +12,7 @@ import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
 /** Detalle de una OT: datos clave, cambio de estado y línea de tiempo de la auditoría. */
 @Component({
   selector: 'app-ot-detail-sheet',
-  imports: [DatePipe, ModalComponent, OtStatusBadgeComponent, OtStatusSelectComponent, TranslatePipe],
+  imports: [DatePipe, ModalComponent, OtPhotoComponent, OtStatusBadgeComponent, OtStatusSelectComponent, TranslatePipe],
   template: `
     <app-modal
       size="lg"
@@ -65,6 +66,19 @@ import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
             <dd class="mt-1 whitespace-pre-line">{{ order().description || ('ot.sin_descripcion' | translate) }}</dd>
           </div>
         </dl>
+
+        @if (order().photos?.length) {
+          <section aria-labelledby="ot-photos-title" data-testid="ot-fotos-seccion">
+            <h3 id="ot-photos-title" class="mb-3 text-sm font-semibold text-tinta">
+              {{ 'ot.evidencia_fotografica' | translate }}
+            </h3>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              @for (photo of order().photos; track photo.id) {
+                <app-ot-photo [numeroOt]="order().numero_ot" [photo]="photo" />
+              }
+            </div>
+          </section>
+        }
 
         <section aria-labelledby="ot-history-title">
           <h3 id="ot-history-title" class="mb-3 text-sm font-semibold text-tinta">{{ 'ot.historial_de_estados' | translate }}</h3>
