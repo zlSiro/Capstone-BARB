@@ -39,7 +39,8 @@
     </p>
 
     <div class="mt-8 flex flex-wrap gap-3 text-sm">
-      <span class="rounded-lg bg-white/10 px-3 py-2 code">http://localhost:4200</span>
+      <span class="rounded-lg bg-white/10 px-3 py-2 code">Local · http://localhost:4200</span>
+      <span class="rounded-lg bg-white/10 px-3 py-2 code">Nube · https://capstone-barb.pages.dev</span>
       <span class="rounded-lg bg-white/10 px-3 py-2">Empresa de la demo: <strong>Minera del Norte</strong></span>
       <span class="rounded-lg bg-white/10 px-3 py-2">Contraseña única: <strong class="code">mineria123</strong></span>
     </div>
@@ -53,6 +54,7 @@
       <a href="#flujo" class="rounded-full bg-white/10 px-3 py-1.5 font-semibold text-slate-200 hover:bg-white/20">Flujo continuo</a>
       <a href="#limites" class="rounded-full bg-white/10 px-3 py-1.5 font-semibold text-slate-200 hover:bg-white/20">Límites conocidos</a>
       <a href="#calidad" class="rounded-full bg-emerald-500/20 px-3 py-1.5 font-semibold text-emerald-200 hover:bg-emerald-500/30">🛡️ Evidencia de calidad</a>
+      <a href="Guion_Demo_BARB.html" class="rounded-full bg-amber-500/20 px-3 py-1.5 font-semibold text-amber-200 hover:bg-amber-500/30">Guion de la demo</a>
     </nav>
   </div>
 </header>
@@ -107,7 +109,7 @@
       <div>
         <h3 class="text-sm font-bold uppercase tracking-widest text-slate-500">Paso a paso en pantalla</h3>
         <ol class="mt-3 space-y-2 text-sm">
-          <li><span class="font-semibold">1.</span> Entrar en <span class="code">http://localhost:4200</span> con su correo y clave.</li>
+          <li><span class="font-semibold">1.</span> Entrar en <span class="code">http://localhost:4200</span> (demo local) o en <span class="code">https://capstone-barb.pages.dev</span> (demo en la nube) con su correo y clave.</li>
           <li><span class="font-semibold">2.</span> Menú → <strong>Reportar falla</strong>.</li>
           <li><span class="font-semibold">3.</span> Elegir <strong>Planta</strong> (ej. <em>Chancado Primario</em>) → se habilita <strong>Disciplina</strong> → recién ahí la <strong>Máquina</strong> (<em>CHA-001 · Chancador de cono Sandvik H8800</em>).</li>
           <li><span class="font-semibold">4.</span> Escribir qué pasa (o tocar un síntoma frecuente) y adjuntar foto si hace falta.</li>
@@ -541,13 +543,123 @@ stateDiagram-v2
   </div>
 </section>
 
+<!-- ===================== VERIFICACIÓN DEL PANEL Y ENTORNO ===================== -->
+<section class="bg-slate-100 py-14">
+  <div class="mx-auto max-w-6xl px-6">
+    <h2 class="text-2xl font-extrabold sm:text-3xl">Verificación del panel y entorno de la demo</h2>
+    <p class="mt-2 max-w-3xl text-slate-600">
+      Antes de presentar conviene comprobar dos cosas: que los widgets del panel cuadren entre sí y que la
+      instancia esté despierta. Las dos se verifican en menos de un minuto.
+    </p>
+
+    <div class="mt-8 grid gap-4 lg:grid-cols-2">
+      <div class="rounded-xl border border-indigo-200 bg-white p-5">
+        <p class="text-sm font-bold">
+          La dona y la tarjeta suman lo mismo
+          <span class="ml-1 inline-flex items-center rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">verificar en vivo</span>
+        </p>
+        <p class="mt-2 text-xs text-slate-700">
+          La tarjeta de salud operacional devuelve los cinco estados más un total explícito:
+          <span class="code">completadas</span>, <span class="code">en_curso</span>,
+          <span class="code">pendientes</span>, <span class="code">por_validar</span>,
+          <span class="code">canceladas</span> y <span class="code">total</span>. La dona por tipo suma las
+          mismas órdenes, así que <strong>los dos números tienen que coincidir</strong>.
+        </p>
+        <table class="mt-3 w-full text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 text-left text-slate-500">
+              <th class="py-1">Entorno</th>
+              <th class="py-1">Total del desglose</th>
+              <th class="py-1">Dona por tipo</th>
+              <th class="py-1">¿Cuadra?</th>
+            </tr>
+          </thead>
+          <tbody class="text-slate-700">
+            <tr><td class="py-1">Local</td><td class="py-1 font-semibold">192</td><td class="py-1 font-semibold">192</td><td class="py-1 font-semibold text-emerald-600">sí</td></tr>
+            <tr><td class="py-1">Nube</td><td class="py-1 font-semibold">195</td><td class="py-1 font-semibold">195</td><td class="py-1 font-semibold text-emerald-600">sí</td></tr>
+          </tbody>
+        </table>
+        <p class="mt-3 text-xs text-slate-700">
+          <p class="mt-2 rounded-lg bg-indigo-50 p-2 text-xs font-semibold text-indigo-900 ring-1 ring-indigo-200">
+            El total <strong>se mueve con la demo</strong>: cada OT creada en el Acto 2 suma uno (al
+            preparar esta guía la nube tenía 194; después de probar el chat, 195). Lo que no cambia es la
+            igualdad: <strong>el total del desglose y la suma de la dona siempre coinciden</strong>. Esa es
+            la verificación que hay que hacer en vivo, no el número exacto.
+          </p>
+          En el entorno local el desglose es <span class="code">171 + 4 + 4 + 6 + 7 = 192</span>
+          (completadas, en curso, pendientes, por validar y canceladas). Si el backend no informa el
+          <span class="code">total</span>, la tarjeta muestra <strong>—</strong> y un aviso de desincronizado
+          en vez de recalcularlo: es a propósito, para que un backend viejo se vea en pantalla en lugar de
+          mostrar un número que parece válido.
+        </p>
+      </div>
+
+      <div class="rounded-xl border border-emerald-200 bg-white p-5">
+        <p class="text-sm font-bold">
+          Entorno: local o nube, y cómo despertarlo
+          <span class="ml-1 inline-flex items-center rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">antes de empezar</span>
+        </p>
+        <table class="mt-3 w-full text-xs">
+          <thead>
+            <tr class="border-b border-slate-200 text-left text-slate-500">
+              <th class="py-1">Modo</th>
+              <th class="py-1">URL</th>
+              <th class="py-1">Qué tener listo</th>
+            </tr>
+          </thead>
+          <tbody class="text-slate-700">
+            <tr>
+              <td class="py-1 font-semibold">Local</td>
+              <td class="py-1 code">http://localhost:4200</td>
+              <td class="py-1">Postgres arriba, backend en <span class="code">:9000</span> y seed aplicado.</td>
+            </tr>
+            <tr>
+              <td class="py-1 font-semibold">Nube</td>
+              <td class="py-1 code">https://capstone-barb.pages.dev</td>
+              <td class="py-1">API en <span class="code">barb-api.onrender.com</span>.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="mt-3 rounded-lg bg-amber-50 p-2 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
+          <strong>Despertar la API 10 minutos antes:</strong> abrir
+          <span class="code">https://barb-api.onrender.com/health</span> y esperar el
+          <span class="code">{"status":"online"}</span>. Medido: el primer arranque tardó
+          <strong>42 segundos</strong>; con la instancia despierta, el panel responde en menos de un
+          segundo. Si se presenta sin despertarla, la primera pantalla tarda lo que tarda el proceso.
+        </p>
+        <p class="mt-2 text-xs text-slate-700">
+          El chat responde por streaming: medido en la nube, una consulta simple tarda entre
+          <strong>4 y 7 segundos</strong>. Al presentar conviene narrar qué se está consultando mientras
+          se espera.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
 <!-- ===================== LÍMITES CONOCIDOS ===================== -->
 <section id="limites" class="mx-auto max-w-6xl px-6 py-14">
   <h2 class="text-2xl font-extrabold sm:text-3xl">Límites conocidos (para no prometer de más)</h2>
   <div class="mt-6 grid gap-4 md:grid-cols-3">
     <div class="rounded-xl border border-slate-200 bg-white p-5">
       <p class="text-sm font-bold">Chat con imágenes</p>
-      <p class="mt-1 text-xs text-slate-600">El endpoint <span class="code">POST /api/chat/multimedia</span> necesita las claves del proveedor multimodal. Sin ellas responde <span class="code">503</span>: en la demo conviene mostrar el chat de texto.</p>
+      <p class="mt-1 text-xs text-slate-600">
+        El endpoint <span class="code">POST /api/chat/multimedia</span> está implementado y sus
+        validaciones pasan, pero <strong>el modelo multimodal que estaba configurado fue retirado
+        por el proveedor</strong> (<span class="code">meta/muse-glimmer-30b</span> responde
+        <span class="code">410 Gone</span> desde el 24-nov-2026). La clave está puesta: lo que falta
+        es un modelo vigente.
+      </p>
+      <p class="mt-1 text-xs text-slate-600">
+        <strong>Para la demo:</strong> mostrar el chat de <strong>texto</strong> y usar la foto en el
+        <strong>aviso de falla</strong> (límite 5 MB), que no depende del modelo multimodal.
+      </p>
+      <p class="mt-1.5 rounded-lg bg-white p-2 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
+        Si se quiere habilitar: <span class="code">MULTIMODAL_MODEL=nvidia/nemotron-3.5-super-vl-120b-a12b</span>
+        y <span class="code">MULTIMODAL_MAX_TOKENS=1500</span>. Es un modelo de razonamiento: con
+        menos tokens devuelve la respuesta vacía. Verificado contra la API del proveedor.
+      </p>
     </div>
     <div class="rounded-xl border border-slate-200 bg-white p-5">
       <p class="text-sm font-bold">Búsqueda semántica</p>
@@ -576,6 +688,11 @@ stateDiagram-v2
         indicador reacciona cuando una orden se cierra tarde. Se quita con
         <span class="code">docs/demo/escenario_sla_19nov_delete.sql</span>.
       </p>
+        <p class="mt-1.5 rounded-lg bg-white p-2 text-xs font-semibold text-indigo-800 ring-1 ring-indigo-200">
+          <strong>Ojo con el entorno:</strong> esas 6 OTs están cargadas en la base <strong>local</strong>.
+          Si la demo se hace en la nube hay que aplicarlas contra la base de producción con el mismo
+          script; si no, el punto del 19-nov no aparece en el gráfico.
+        </p>
     </div>
     <div class="rounded-xl border border-rose-200 bg-rose-50 p-5">
       <p class="text-sm font-bold">
@@ -632,7 +749,7 @@ stateDiagram-v2
     <div class="flex flex-wrap items-end justify-between gap-6">
       <div>
         <p class="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400">Evidencia de calidad</p>
-        <h2 class="mt-2 text-2xl font-extrabold sm:text-3xl">🛡️ Evidencia de Calidad: 80 Tests Automatizados</h2>
+        <h2 class="mt-2 text-2xl font-extrabold sm:text-3xl">🛡️ Evidencia de Calidad: 1.935 Tests Automatizados</h2>
         <p class="mt-2 max-w-2xl text-slate-300">
           Todo lo que promete esta guía está respaldado por pruebas unitarias e integradas que se ejecutan en cada
           cambio. Las cuatro garantías del chatbot —<strong class="text-white">candado humano, permisos, aislamiento
@@ -642,16 +759,16 @@ stateDiagram-v2
       </div>
       <div class="flex gap-3">
         <div class="rounded-xl bg-white/10 px-5 py-3 text-center">
-          <p class="text-3xl font-extrabold">80</p>
-          <p class="text-[11px] uppercase tracking-wider text-slate-400">tests</p>
+          <p class="text-3xl font-extrabold">949</p>
+          <p class="text-[11px] uppercase tracking-wider text-slate-400">backend</p>
         </div>
         <div class="rounded-xl bg-emerald-500 px-5 py-3 text-center">
-          <p class="text-3xl font-extrabold">79</p>
-          <p class="text-[11px] uppercase tracking-wider text-emerald-50">aprobados</p>
+          <p class="text-3xl font-extrabold">986</p>
+          <p class="text-[11px] uppercase tracking-wider text-emerald-50">frontend</p>
         </div>
         <div class="rounded-xl bg-white/10 px-5 py-3 text-center">
-          <p class="text-3xl font-extrabold">1</p>
-          <p class="text-[11px] uppercase tracking-wider text-slate-400">omitido</p>
+          <p class="text-3xl font-extrabold">0</p>
+          <p class="text-[11px] uppercase tracking-wider text-slate-400">fallos</p>
         </div>
       </div>
     </div>
@@ -660,11 +777,11 @@ stateDiagram-v2
     <div class="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-emerald-400/40 bg-emerald-400/10 px-4 py-3">
       <span class="shrink-0 rounded-full bg-emerald-500 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">Nota de versión</span>
       <p class="text-sm text-emerald-50">
-        Los fixes visuales recientes de UI y topología fueron validados y
-        <strong class="text-white">NO alteran el comportamiento de la suite de 80 tests</strong>.
+        Los fixes recientes de UI, topología y del panel fueron validados y
+        <strong class="text-white">la suite completa sigue en verde: 949 backend y 986 frontend, 0 fallos</strong>.
         <span class="block text-xs text-emerald-200/80">
-          Contexto: esta sección resume la evidencia de HU-22/HU-24 (79 aprobadas + 1 omitida).
-          La suite completa del backend hoy suma <strong class="text-white">885 pruebas en verde, 0 fallos</strong>.
+          Contexto: la evidencia de HU-22/HU-24 (80 casos: 79 aprobadas + 1 omitida que requiere una
+          fixture multi-prensa) es un <strong class="text-white">subconjunto</strong> de esa suite, no el total.
         </span>
       </p>
     </div>
@@ -808,7 +925,7 @@ tests/test_chat_graph.py::test_el_matcher_resuelve_las_mutaciones_de_cada_maquin
   <div class="mx-auto max-w-6xl px-6 text-center text-xs">
     <p class="font-semibold text-slate-200">BARB · Capstone DUOC UC · Guía de flujo y roles</p>
     <p class="mt-1">Credenciales de demostración de la empresa <strong>Minera del Norte</strong>. Los permisos descritos salen de la matriz real del backend, verificado contra la API.</p>
-    <p class="mt-2 code text-[11px] text-slate-500">http://localhost:4200 · contraseña única: mineria123</p>
+    <p class="mt-2 code text-[11px] text-slate-500">Local: http://localhost:4200 · Nube: https://capstone-barb.pages.dev · contraseña única: mineria123</p>
   </div>
 </footer>
 
