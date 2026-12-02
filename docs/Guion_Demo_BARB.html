@@ -69,7 +69,7 @@
       <li><span class="font-semibold">1.</span> Abrir <span class="code" data-copiar-texto title="Clic para copiar">https://barb-api.onrender.com/health</span> en una pestaña y esperar <span class="code">{"status":"online"}</span>. <strong>El primer arranque tarda ~42 s</strong>: si no se despierta antes, la primera pantalla parece caída.</li>
       <li><span class="font-semibold">2.</span> Abrir <span class="code" data-copiar-texto title="Clic para copiar">https://capstone-barb.pages.dev</span>, iniciar sesión como gerente y entrar al dashboard una vez, para que el panel ya tenga datos en caché.</li>
       <li><span class="font-semibold">3.</span> Dejar cuatro pestañas abiertas, en este orden: <em>operador</em>, <em>supervisor</em>, <em>técnico</em>, <em>gerente</em>.</li>
-      <li><span class="font-semibold">4.</span> Verificar que el dashboard muestre <strong>194</strong> en el total del desglose y <strong>194</strong> en la dona (en local son 192 y 192).</li>
+      <li><span class="font-semibold">4.</span> Verificar que el dashboard muestre <strong>el mismo número</strong> en el total del desglose y en la dona (hoy: <strong>195</strong> y 195; en local 192 y 192).</li>
       <li><span class="font-semibold">5.</span> Tener a mano el video de respaldo y las tres capturas del guion (carpeta del escritorio, sin abrir).</li>
     </ol>
     <p class="mt-4 rounded-lg bg-white p-3 text-xs font-semibold text-amber-900 ring-1 ring-amber-200">
@@ -203,8 +203,8 @@
       <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Hace en pantalla</p>
       <ol class="mt-1 space-y-1 text-sm">
         <li>1. Dashboard → leer los seis KPI: SLA, disponibilidad, MTTR, costo directo, MTBF.</li>
-        <li>2. Señalar la tarjeta de salud: <strong>Total del período 194 · 6 por validar · 7 canceladas</strong> (en local: 192 · 6 · 7).</li>
-        <li>3. Señalar la dona por tipo y comparar: <strong>194 = 194</strong>.</li>
+        <li>2. Señalar la tarjeta de salud: <strong>Total del período 195 · 6 por validar · 7 canceladas</strong> (en local: 192 · 6 · 7). El número sube si se crea una OT en el acto 2.</li>
+        <li>3. Señalar la dona por tipo y comparar: <strong>195 = 195</strong>.</li>
         <li>4. Cambiar el período a <strong>Por Semestre</strong> y mostrar que la serie reacciona sin deformarse.</li>
         <li>5. Si la demo es local: ir a <strong>Por Año</strong> y mostrar el 19-nov en <strong>83,3 %</strong> (6 OTs, 5 en plazo, 1 fuera).</li>
       </ol>
@@ -252,7 +252,7 @@
     </div>
     <div class="rounded-xl bg-white p-4 ring-1 ring-rose-200">
       <p class="text-sm font-bold">C · Se cae la nube (Pages o Render)</p>
-      <p class="mt-1 text-sm">Cambiar a <strong>local</strong>: <span class="code" data-copiar-texto title="Clic para copiar">localhost:4200</span> con Postgres, backend y seed ya levantados. Los números cambian (192 en lugar de 194) y el escenario del 19-nov sí está. Tener esta ventana preparada en otra pestaña.</p>
+      <p class="mt-1 text-sm">Cambiar a <strong>local</strong>: <span class="code" data-copiar-texto title="Clic para copiar">localhost:4200</span> con Postgres, backend y seed ya levantados. Los números cambian (192 en lugar de 195) y el escenario del 19-nov sí está. Tener esta ventana preparada en otra pestaña.</p>
     </div>
     <div class="rounded-xl bg-white p-4 ring-1 ring-rose-200">
       <p class="text-sm font-bold">D · Falla total del entorno</p>
