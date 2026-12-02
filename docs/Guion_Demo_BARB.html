@@ -7,6 +7,32 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
   body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+  /* Copiado con un clic: credenciales, datos de formulario y prompts. */
+  .copiar-dato {
+    display: inline-flex; align-items: center; gap: .35rem;
+    border-radius: .5rem; padding: .35rem .6rem; font-size: .78rem;
+    background: rgba(255,255,255,.12); color: inherit; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.18); transition: background .15s ease;
+    font-family: inherit; text-align: left;
+  }
+  .copiar-dato:hover { background: rgba(255,255,255,.22); }
+  .copiar-dato.copiado { background: #059669; border-color: #059669; color: #fff; }
+  .copiar-dato.claro { background: #f1f5f9; border-color: #e2e8f0; color: #0f172a; }
+  .copiar-dato.claro:hover { background: #e2e8f0; }
+  .copiar-dato.claro.copiado { background: #059669; border-color: #059669; color: #fff; }
+  .copiar-dato::before { content: "⧉"; font-size: .85em; opacity: .75; }
+  .copiar-dato.copiado::before { content: "✓"; opacity: 1; }
+  [data-copiar-texto] { cursor: pointer; }
+  #aviso-copiado {
+    position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(1rem);
+    background: #0f172a; color: #fff; padding: .6rem 1rem; border-radius: .6rem;
+    font-size: .8rem; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease; z-index: 9999;
+    box-shadow: 0 10px 30px rgba(2,6,23,.35); max-width: 80vw;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #aviso-copiado.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
   .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
   pre { white-space: pre-wrap; }
   @media print {
@@ -30,7 +56,7 @@
     <div class="mt-6 flex flex-wrap gap-3 text-sm">
       <span class="rounded-lg bg-white/10 px-3 py-2">Presenta: <strong>Javier</strong> (rol operador de teclado)</span>
       <span class="rounded-lg bg-white/10 px-3 py-2">Empresa: <strong>Minera del Norte</strong></span>
-      <span class="rounded-lg bg-white/10 px-3 py-2">Clave única: <strong class="code">mineria123</strong></span>
+      <span class="rounded-lg bg-white/10 px-3 py-2">Clave única: <strong class="code" data-copiar-texto title="Clic para copiar">mineria123</strong></span>
     </div>
   </div>
 </header>
@@ -40,8 +66,8 @@
   <div class="mx-auto max-w-5xl px-6 py-8">
     <h2 class="text-xl font-extrabold text-amber-900">Antes de empezar (10 minutos antes)</h2>
     <ol class="mt-4 space-y-2 text-sm">
-      <li><span class="font-semibold">1.</span> Abrir <span class="code">https://barb-api.onrender.com/health</span> en una pestaña y esperar <span class="code">{"status":"online"}</span>. <strong>El primer arranque tarda ~42 s</strong>: si no se despierta antes, la primera pantalla parece caída.</li>
-      <li><span class="font-semibold">2.</span> Abrir <span class="code">https://capstone-barb.pages.dev</span>, iniciar sesión como gerente y entrar al dashboard una vez, para que el panel ya tenga datos en caché.</li>
+      <li><span class="font-semibold">1.</span> Abrir <span class="code" data-copiar-texto title="Clic para copiar">https://barb-api.onrender.com/health</span> en una pestaña y esperar <span class="code">{"status":"online"}</span>. <strong>El primer arranque tarda ~42 s</strong>: si no se despierta antes, la primera pantalla parece caída.</li>
+      <li><span class="font-semibold">2.</span> Abrir <span class="code" data-copiar-texto title="Clic para copiar">https://capstone-barb.pages.dev</span>, iniciar sesión como gerente y entrar al dashboard una vez, para que el panel ya tenga datos en caché.</li>
       <li><span class="font-semibold">3.</span> Dejar cuatro pestañas abiertas, en este orden: <em>operador</em>, <em>supervisor</em>, <em>técnico</em>, <em>gerente</em>.</li>
       <li><span class="font-semibold">4.</span> Verificar que el dashboard muestre <strong>194</strong> en el total del desglose y <strong>194</strong> en la dona (en local son 192 y 192).</li>
       <li><span class="font-semibold">5.</span> Tener a mano el video de respaldo y las tres capturas del guion (carpeta del escritorio, sin abrir).</li>
@@ -60,7 +86,7 @@
 <section class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h2 class="text-xl font-extrabold">Acto 1 · Operador: reportar la falla <span class="text-slate-400">(2 min)</span></h2>
-    <span class="rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-700">operador@mineradelnorte.cl</span>
+    <button type="button" class="copiar-dato claro code" data-copiar="operador@mineradelnorte.cl">operador@mineradelnorte.cl</button>
   </div>
 
   <div class="mt-5 space-y-4">
@@ -89,7 +115,7 @@
 <section class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h2 class="text-xl font-extrabold">Acto 2 · Supervisor: decidir y usar el chat <span class="text-slate-400">(4 min)</span></h2>
-    <span class="rounded-full bg-violet-100 px-3 py-1 text-xs font-bold text-violet-700">supervisor@mineradelnorte.cl</span>
+    <button type="button" class="copiar-dato claro code" data-copiar="supervisor@mineradelnorte.cl">supervisor@mineradelnorte.cl</button>
   </div>
 
   <div class="mt-5 space-y-4">
@@ -100,7 +126,7 @@
 
     <div class="rounded-xl border border-slate-200 p-4">
       <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Interacción 1 · consulta</p>
-      <p class="mt-2 rounded-lg bg-slate-100 p-3 code text-sm">¿Qué máquinas tengo en la planta de Chancado Primario?</p>
+      <p class="mt-2 rounded-lg bg-slate-100 p-3 code text-sm" data-copiar-texto title="Clic para copiar">¿Qué máquinas tengo en la planta de Chancado Primario?</p>
       <p class="mt-2 text-xs text-slate-500">Tiempo medido: <strong>6,4 s</strong>. Mientras espera, el presentador narra: «está consultando elcatálogo real de la empresa».</p>
       <p class="mt-2 text-xs font-bold uppercase tracking-wider text-emerald-700">Respuesta esperada</p>
       <p class="mt-1 text-sm">Una tabla con <strong>2 máquinas</strong>: <em>Chancador de cono Sandvik H8800 (CHA-001)</em> con <strong>4 OTs abiertas</strong> y SLA 8 h, y <em>Correa Overland (COR-001)</em>. Sin inventar: los datos salen de la base.</p>
@@ -115,7 +141,7 @@
 
     <div class="rounded-xl border-2 border-violet-300 bg-violet-50 p-4">
       <p class="text-xs font-bold uppercase tracking-wider text-violet-700">Interacción 3 · el candado humano (la más importante)</p>
-      <p class="mt-2 rounded-lg bg-white p-3 code text-sm ring-1 ring-violet-200">Necesito crear una OT correctiva para BOM-001 por fuga en el sello mecánico, prioridad alta</p>
+      <p class="mt-2 rounded-lg bg-white p-3 code text-sm ring-1 ring-violet-200" data-copiar-texto title="Clic para copiar">Necesito crear una OT correctiva para BOM-001 por fuga en el sello mecánico, prioridad alta</p>
       <p class="mt-2 text-xs text-slate-500">Tiempo medido: <strong>3,8 s</strong>.</p>
       <p class="mt-2 text-xs font-bold uppercase tracking-wider text-emerald-700">Respuesta esperada</p>
       <p class="mt-1 text-sm">«PROPUESTA DE ORDEN DE TRABAJO … <strong>¿Confirmas la creación?</strong> (responde sí o no)».</p>
@@ -139,7 +165,7 @@
 <section class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h2 class="text-xl font-extrabold">Acto 3 · Técnico: ejecutar <span class="text-slate-400">(2 min)</span></h2>
-    <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-700">tecnico1@mineradelnorte.cl</span>
+    <button type="button" class="copiar-dato claro code" data-copiar="tecnico1@mineradelnorte.cl">tecnico1@mineradelnorte.cl</button>
   </div>
   <div class="mt-5 space-y-4">
     <div class="rounded-xl border-l-4 border-amber-500 bg-amber-50 p-4">
@@ -166,7 +192,7 @@
 <section class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <h2 class="text-xl font-extrabold">Acto 4 · Gerente: medir <span class="text-slate-400">(3 min)</span></h2>
-    <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">gerente@mineradelnorte.cl</span>
+    <button type="button" class="copiar-dato claro code" data-copiar="gerente@mineradelnorte.cl">gerente@mineradelnorte.cl</button>
   </div>
   <div class="mt-5 space-y-4">
     <div class="rounded-xl border-l-4 border-emerald-500 bg-emerald-50 p-4">
@@ -202,7 +228,7 @@
       <p class="mt-1 text-sm">«Y ahora al revés: entro con el usuario de María, la operadora, y le pido al asistente lo mismo que le pedí al supervisor.»</p>
     </div>
     <div class="rounded-xl border-2 border-sky-300 bg-white p-4">
-      <p class="rounded-lg bg-slate-100 p-3 code text-sm">Crea una OT correctiva para la CHA-001, prioridad urgente</p>
+      <p class="rounded-lg bg-slate-100 p-3 code text-sm" data-copiar-texto title="Clic para copiar">Crea una OT correctiva para la CHA-001, prioridad urgente</p>
       <p class="mt-2 text-xs text-slate-500">Tiempo medido: <strong>4 s</strong>.</p>
       <p class="mt-2 text-xs font-bold uppercase tracking-wider text-emerald-700">Respuesta esperada</p>
       <p class="mt-1 text-sm">«<strong>No puedo crear una OT directamente</strong>… lo ideal es: registrar un aviso de falla…». El asistente <em>no</em> ejecuta la acción y propone el camino que sí le corresponde por su rol.</p>
@@ -226,7 +252,7 @@
     </div>
     <div class="rounded-xl bg-white p-4 ring-1 ring-rose-200">
       <p class="text-sm font-bold">C · Se cae la nube (Pages o Render)</p>
-      <p class="mt-1 text-sm">Cambiar a <strong>local</strong>: <span class="code">localhost:4200</span> con Postgres, backend y seed ya levantados. Los números cambian (192 en lugar de 194) y el escenario del 19-nov sí está. Tener esta ventana preparada en otra pestaña.</p>
+      <p class="mt-1 text-sm">Cambiar a <strong>local</strong>: <span class="code" data-copiar-texto title="Clic para copiar">localhost:4200</span> con Postgres, backend y seed ya levantados. Los números cambian (192 en lugar de 194) y el escenario del 19-nov sí está. Tener esta ventana preparada en otra pestaña.</p>
     </div>
     <div class="rounded-xl bg-white p-4 ring-1 ring-rose-200">
       <p class="text-sm font-bold">D · Falla total del entorno</p>
@@ -278,5 +304,108 @@
 </footer>
 
 </div>
+<script>
+  // Copiado con un clic. Funciona tambien abriendo el archivo con file://, donde la API
+  // del portapapeles no esta disponible: en ese caso se usa un textarea temporal.
+  (function () {
+    var aviso = document.createElement('div');
+    aviso.id = 'aviso-copiado';
+
+    function montar() { if (aviso.parentNode !== document.body) document.body.appendChild(aviso); }
+    if (document.body) montar(); else document.addEventListener('DOMContentLoaded', montar);
+
+    function mostrar(texto) {
+      aviso.textContent = texto || 'Copiado';
+      aviso.classList.add('visible');
+      clearTimeout(mostrar._t);
+      mostrar._t = setTimeout(function () { aviso.classList.remove('visible'); }, 1700);
+    }
+
+    function copiarConTextarea(texto) {
+      var ta = document.createElement('textarea');
+      ta.value = texto;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function copiar(texto) {
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+        return navigator.clipboard.writeText(texto).then(
+          function () { return true; },
+          function () { return copiarConTextarea(texto); }
+        );
+      }
+      return Promise.resolve(copiarConTextarea(texto));
+    }
+
+    // Ultimo recurso: dejar el texto seleccionado para que el usuario use Ctrl+C.
+    function seleccionar(nodo) {
+      if (!nodo) return false;
+      try {
+        var r = document.createRange();
+        r.selectNodeContents(nodo);
+        var s = window.getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function marcar(btn) {
+      if (!btn) return;
+      if (!btn.getAttribute('data-etiqueta')) btn.setAttribute('data-etiqueta', btn.textContent);
+      btn.classList.add('copiado');
+      btn.textContent = 'Copiado';
+      setTimeout(function () {
+        btn.classList.remove('copiado');
+        btn.textContent = btn.getAttribute('data-etiqueta');
+      }, 1700);
+    }
+
+    document.addEventListener('click', function (e) {
+      var prompt = e.target.closest('.copiar');
+      if (prompt) {
+        var pre = prompt.parentElement.querySelector('pre');
+        if (!pre) return;
+        copiar(pre.innerText).then(function (ok) {
+          if (ok) { marcar(prompt); }
+          else if (seleccionar(pre)) { mostrar('Texto seleccionado: usá Ctrl+C'); }
+          else { mostrar('No se pudo copiar'); }
+        });
+        return;
+      }
+
+      var dato = e.target.closest('[data-copiar]');
+      if (dato) {
+        var valor = (dato.getAttribute('data-copiar') || dato.textContent || '').trim();
+        copiar(valor).then(function (ok) {
+          if (ok) { marcar(dato); mostrar('Copiado: ' + valor); }
+          else if (seleccionar(dato)) { mostrar('Texto seleccionado: usá Ctrl+C'); }
+          else { mostrar('No se pudo copiar'); }
+        });
+        return;
+      }
+
+      var bloque = e.target.closest('[data-copiar-texto]');
+      if (bloque) {
+        copiar(bloque.innerText).then(function (ok) {
+          if (ok) {
+            var antes = bloque.style.outline;
+            bloque.style.outline = '2px solid #059669';
+            setTimeout(function () { bloque.style.outline = antes; }, 900);
+            mostrar('Copiado');
+          }
+        });
+      }
+    });
+  })();
+</script>
 </body>
 </html>

@@ -18,6 +18,32 @@
     transition: background .15s;
   }
   .prompt .copiar:hover { background: rgba(255,255,255,.25); }
+  /* Copiado con un clic: credenciales, datos de formulario y prompts. */
+  .copiar-dato {
+    display: inline-flex; align-items: center; gap: .35rem;
+    border-radius: .5rem; padding: .35rem .6rem; font-size: .78rem;
+    background: rgba(255,255,255,.12); color: inherit; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.18); transition: background .15s ease;
+    font-family: inherit; text-align: left;
+  }
+  .copiar-dato:hover { background: rgba(255,255,255,.22); }
+  .copiar-dato.copiado { background: #059669; border-color: #059669; color: #fff; }
+  .copiar-dato.claro { background: #f1f5f9; border-color: #e2e8f0; color: #0f172a; }
+  .copiar-dato.claro:hover { background: #e2e8f0; }
+  .copiar-dato.claro.copiado { background: #059669; border-color: #059669; color: #fff; }
+  .copiar-dato::before { content: "⧉"; font-size: .85em; opacity: .75; }
+  .copiar-dato.copiado::before { content: "✓"; opacity: 1; }
+  [data-copiar-texto] { cursor: pointer; }
+  #aviso-copiado {
+    position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(1rem);
+    background: #0f172a; color: #fff; padding: .6rem 1rem; border-radius: .6rem;
+    font-size: .8rem; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease; z-index: 9999;
+    box-shadow: 0 10px 30px rgba(2,6,23,.35); max-width: 80vw;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #aviso-copiado.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
   .prompt pre { margin: 0; white-space: pre-wrap; }
   @media print { .no-print { display: none !important; } .acto { break-inside: avoid; } }
 </style>
@@ -39,10 +65,43 @@
     </p>
 
     <div class="mt-8 flex flex-wrap gap-3 text-sm">
-      <span class="rounded-lg bg-white/10 px-3 py-2 code">Local · http://localhost:4200</span>
-      <span class="rounded-lg bg-white/10 px-3 py-2 code">Nube · https://capstone-barb.pages.dev</span>
+      <button type="button" class="copiar-dato code" data-copiar="http://localhost:4200">Local · http://localhost:4200</button>
+      <button type="button" class="copiar-dato code" data-copiar="https://capstone-barb.pages.dev">Nube · https://capstone-barb.pages.dev</button>
       <span class="rounded-lg bg-white/10 px-3 py-2">Empresa de la demo: <strong>Minera del Norte</strong></span>
-      <span class="rounded-lg bg-white/10 px-3 py-2">Contraseña única: <strong class="code">mineria123</strong></span>
+      <button type="button" class="copiar-dato" data-copiar="mineria123">Contraseña única: mineria123</button>
+    </div>
+    <div class="mt-8 rounded-2xl bg-white/10 p-5 ring-1 ring-white/20">
+      <p class="text-xs font-bold uppercase tracking-[0.18em] text-emerald-300">Datos para la demo · clic para copiar</p>
+      <div class="mt-4 grid gap-5 md:grid-cols-2">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Credenciales</p>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <button type="button" class="copiar-dato code" data-copiar="operador@mineradelnorte.cl">operador@…</button>
+            <button type="button" class="copiar-dato code" data-copiar="supervisor@mineradelnorte.cl">supervisor@…</button>
+            <button type="button" class="copiar-dato code" data-copiar="tecnico1@mineradelnorte.cl">tecnico1@…</button>
+            <button type="button" class="copiar-dato code" data-copiar="gerente@mineradelnorte.cl">gerente@…</button>
+            <button type="button" class="copiar-dato code" data-copiar="admin@mineradelnorte.cl">admin@…</button>
+            <button type="button" class="copiar-dato code" data-copiar="mineria123">clave: mineria123</button>
+          </div>
+          <p class="mt-4 text-[11px] font-bold uppercase tracking-wider text-slate-400">Datos de formulario (Acto 1)</p>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <button type="button" class="copiar-dato" data-copiar="Molienda SAG">Planta: Molienda SAG</button>
+            <button type="button" class="copiar-dato" data-copiar="Mecánica">Disciplina: Mecánica</button>
+            <button type="button" class="copiar-dato" data-copiar="BOM-001">Máquina: BOM-001</button>
+            <button type="button" class="copiar-dato" data-copiar="Ruido y vibración en la bomba de pulpa, con pérdida de presión en la descarga">Síntoma (texto largo)</button>
+          </div>
+        </div>
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Prompts del chat · en orden</p>
+          <div class="mt-2 flex flex-col gap-2">
+            <button type="button" class="copiar-dato" data-copiar="¿Qué máquinas tengo en la planta de Chancado Primario?">1 · ¿Qué máquinas tengo en la planta de Chancado Primario?</button>
+            <button type="button" class="copiar-dato" data-copiar="¿Cuáles son las OTs abiertas del chancador CHA-001?">2 · ¿Cuáles son las OTs abiertas del chancador CHA-001?</button>
+            <button type="button" class="copiar-dato" data-copiar="Necesito crear una OT correctiva para BOM-001 por fuga en el sello mecánico, prioridad alta">3 · Necesito crear una OT correctiva para BOM-001…</button>
+            <button type="button" class="copiar-dato" data-copiar="sí, confirmo">4 · sí, confirmo</button>
+            <button type="button" class="copiar-dato" data-copiar="Crea una OT correctiva para la CHA-001, prioridad urgente">5 · Crea una OT correctiva… (prueba de RBAC)</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <nav class="no-print mt-8 flex flex-wrap gap-2 text-xs">
@@ -91,7 +150,8 @@
           <span class="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-400/20 px-2 py-0.5 text-[11px] font-bold text-emerald-100 ring-1 ring-emerald-300/40">✓ Validado por tests</span>
         </div>
       </div>
-      <span class="code rounded-lg bg-white/15 px-3 py-1.5 text-xs">operador@mineradelnorte.cl · mineria123</span>
+      <button type="button" class="copiar-dato code" data-copiar="operador@mineradelnorte.cl">operador@mineradelnorte.cl</button>
+          <button type="button" class="copiar-dato code" data-copiar="mineria123">mineria123</button>
     </div>
 
     <div class="grid gap-6 p-6 lg:grid-cols-2">
@@ -189,7 +249,8 @@ flowchart TD
           <span class="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-400/20 px-2 py-0.5 text-[11px] font-bold text-emerald-100 ring-1 ring-emerald-300/40">✓ Validado por tests · candado humano + RBAC</span>
         </div>
       </div>
-      <span class="code rounded-lg bg-white/15 px-3 py-1.5 text-xs">supervisor@mineradelnorte.cl · mineria123</span>
+      <button type="button" class="copiar-dato code" data-copiar="supervisor@mineradelnorte.cl">supervisor@mineradelnorte.cl</button>
+          <button type="button" class="copiar-dato code" data-copiar="mineria123">mineria123</button>
     </div>
 
     <div class="grid gap-6 p-6 lg:grid-cols-2">
@@ -293,7 +354,8 @@ stateDiagram-v2
           <p class="text-sm text-amber-50">Ve únicamente la OT que tiene asignada. La cierra, no la valida.</p>
         </div>
       </div>
-      <span class="code rounded-lg bg-white/20 px-3 py-1.5 text-xs">tecnico1@mineradelnorte.cl · mineria123</span>
+      <button type="button" class="copiar-dato code" data-copiar="tecnico1@mineradelnorte.cl">tecnico1@mineradelnorte.cl</button>
+          <button type="button" class="copiar-dato code" data-copiar="mineria123">mineria123</button>
     </div>
 
     <div class="grid gap-6 p-6 lg:grid-cols-2">
@@ -356,7 +418,8 @@ stateDiagram-v2
           <span class="mt-1 inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-bold text-white ring-1 ring-white/30">✓ Validado por tests · aislamiento multiempresa</span>
         </div>
       </div>
-      <span class="code rounded-lg bg-white/15 px-3 py-1.5 text-xs">gerente@mineradelnorte.cl · mineria123</span>
+      <button type="button" class="copiar-dato code" data-copiar="gerente@mineradelnorte.cl">gerente@mineradelnorte.cl</button>
+          <button type="button" class="copiar-dato code" data-copiar="mineria123">mineria123</button>
     </div>
 
     <div class="grid gap-6 p-6 lg:grid-cols-2">
@@ -420,7 +483,8 @@ stateDiagram-v2
           <span class="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-400/20 px-2 py-0.5 text-[11px] font-bold text-emerald-100 ring-1 ring-emerald-300/40">✓ Validado por tests · RBAC de las skills</span>
         </div>
       </div>
-      <span class="code rounded-lg bg-white/15 px-3 py-1.5 text-xs">admin@mineradelnorte.cl · mineria123</span>
+      <button type="button" class="copiar-dato code" data-copiar="admin@mineradelnorte.cl">admin@mineradelnorte.cl</button>
+          <button type="button" class="copiar-dato code" data-copiar="mineria123">mineria123</button>
     </div>
 
     <div class="grid gap-6 p-6 lg:grid-cols-2">
@@ -930,31 +994,107 @@ tests/test_chat_graph.py::test_el_matcher_resuelve_las_mutaciones_de_cada_maquin
 </footer>
 
 <script>
-  document.addEventListener('click', function (e) {
-    var btn = e.target.closest('.copiar');
-    if (!btn) return;
-    var pre = btn.parentElement.querySelector('pre');
-    if (!pre) return;
-    var texto = pre.innerText;
-    var ok = function () {
-      var previo = btn.textContent;
-      btn.textContent = 'COPIADO';
-      setTimeout(function () { btn.textContent = previo; }, 1200);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(texto).then(ok, function () { seleccionar(pre); });
-    } else {
-      seleccionar(pre);
+  // Copiado con un clic. Funciona tambien abriendo el archivo con file://, donde la API
+  // del portapapeles no esta disponible: en ese caso se usa un textarea temporal.
+  (function () {
+    var aviso = document.createElement('div');
+    aviso.id = 'aviso-copiado';
+
+    function montar() { if (aviso.parentNode !== document.body) document.body.appendChild(aviso); }
+    if (document.body) montar(); else document.addEventListener('DOMContentLoaded', montar);
+
+    function mostrar(texto) {
+      aviso.textContent = texto || 'Copiado';
+      aviso.classList.add('visible');
+      clearTimeout(mostrar._t);
+      mostrar._t = setTimeout(function () { aviso.classList.remove('visible'); }, 1700);
     }
+
+    function copiarConTextarea(texto) {
+      var ta = document.createElement('textarea');
+      ta.value = texto;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function copiar(texto) {
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+        return navigator.clipboard.writeText(texto).then(
+          function () { return true; },
+          function () { return copiarConTextarea(texto); }
+        );
+      }
+      return Promise.resolve(copiarConTextarea(texto));
+    }
+
+    // Ultimo recurso: dejar el texto seleccionado para que el usuario use Ctrl+C.
     function seleccionar(nodo) {
-      var r = document.createRange();
-      r.selectNodeContents(nodo);
-      var s = window.getSelection();
-      s.removeAllRanges();
-      s.addRange(r);
-      ok();
+      if (!nodo) return false;
+      try {
+        var r = document.createRange();
+        r.selectNodeContents(nodo);
+        var s = window.getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        return true;
+      } catch (e) { return false; }
     }
-  });
+
+    function marcar(btn) {
+      if (!btn) return;
+      if (!btn.getAttribute('data-etiqueta')) btn.setAttribute('data-etiqueta', btn.textContent);
+      btn.classList.add('copiado');
+      btn.textContent = 'Copiado';
+      setTimeout(function () {
+        btn.classList.remove('copiado');
+        btn.textContent = btn.getAttribute('data-etiqueta');
+      }, 1700);
+    }
+
+    document.addEventListener('click', function (e) {
+      var prompt = e.target.closest('.copiar');
+      if (prompt) {
+        var pre = prompt.parentElement.querySelector('pre');
+        if (!pre) return;
+        copiar(pre.innerText).then(function (ok) {
+          if (ok) { marcar(prompt); }
+          else if (seleccionar(pre)) { mostrar('Texto seleccionado: usá Ctrl+C'); }
+          else { mostrar('No se pudo copiar'); }
+        });
+        return;
+      }
+
+      var dato = e.target.closest('[data-copiar]');
+      if (dato) {
+        var valor = (dato.getAttribute('data-copiar') || dato.textContent || '').trim();
+        copiar(valor).then(function (ok) {
+          if (ok) { marcar(dato); mostrar('Copiado: ' + valor); }
+          else if (seleccionar(dato)) { mostrar('Texto seleccionado: usá Ctrl+C'); }
+          else { mostrar('No se pudo copiar'); }
+        });
+        return;
+      }
+
+      var bloque = e.target.closest('[data-copiar-texto]');
+      if (bloque) {
+        copiar(bloque.innerText).then(function (ok) {
+          if (ok) {
+            var antes = bloque.style.outline;
+            bloque.style.outline = '2px solid #059669';
+            setTimeout(function () { bloque.style.outline = antes; }, 900);
+            mostrar('Copiado');
+          }
+        });
+      }
+    });
+  })();
 </script>
 <script>
   // Mermaid: diagramas de flujo (se renderizan al cargar la pagina).
