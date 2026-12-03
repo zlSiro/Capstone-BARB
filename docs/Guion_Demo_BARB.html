@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Guion de la demo en vivo · BARB</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+  /* Copiado con un clic: credenciales, datos de formulario y prompts. */
+  .copiar-dato {
+    display: inline-flex; align-items: center; gap: .35rem;
+    border-radius: .5rem; padding: .35rem .6rem; font-size: .78rem;
+    background: rgba(255,255,255,.12); color: inherit; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.18); transition: background .15s ease;
+    font-family: inherit; text-align: left;
+  }
+  .copiar-dato:hover { background: rgba(255,255,255,.22); }
+  .copiar-dato.copiado { background: #059669; border-color: #059669; color: #fff; }
+  .copiar-dato.claro { background: #f1f5f9; border-color: #e2e8f0; color: #0f172a; }
+  .copiar-dato.claro:hover { background: #e2e8f0; }
+  .copiar-dato.claro.copiado { background: #059669; border-color: #059669; color: #fff; }
+  .copiar-dato::before { content: "⧉"; font-size: .85em; opacity: .75; }
+  .copiar-dato.copiado::before { content: "✓"; opacity: 1; }
+  [data-copiar-texto] { cursor: pointer; }
+  #aviso-copiado {
+    position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%) translateY(1rem);
+    background: #0f172a; color: #fff; padding: .6rem 1rem; border-radius: .6rem;
+    font-size: .8rem; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease; z-index: 9999;
+    box-shadow: 0 10px 30px rgba(2,6,23,.35); max-width: 80vw;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  #aviso-copiado.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
+  pre { white-space: pre-wrap; }
+  @media print {
+    .no-print { display: none !important; }
+    section { break-inside: avoid; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+<!-- ===================== PORTADA ===================== -->
+<header class="bg-slate-900 text-white">
+  <div class="mx-auto max-w-5xl px-6 py-10">
+    <p class="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400">Capstone DUOC UC · Fase 2</p>
+    <h1 class="mt-2 text-3xl font-extrabold sm:text-4xl">Guion de la demo en vivo</h1>
+    <p class="mt-2 max-w-3xl text-slate-300">
+      Cinco actos para recorrer el ciclo completo de una falla industrial —
+      <span class="font-semibold text-white">reportar → asignar → ejecutar → validar → medir</span> —
+      y el chat con sus cuatro garantías. Duración objetivo: <strong class="text-white">12 a 14 minutos</strong>.
+    </p>
+    <div class="mt-6 flex flex-wrap gap-3 text-sm">
+      <span class="rounded-lg bg-white/10 px-3 py-2">Presenta: <strong>Javier</strong> (rol operador de teclado)</span>
+      <span class="rounded-lg bg-white/10 px-3 py-2">Empresa: <strong>Minera del Norte</strong></span>
+      <button type="button" class="copiar-dato" data-copiar="mineria123">Clave única: mineria123</button>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== PRE-FLIGHT ===================== -->
+<section class="bg-amber-50 border-b border-amber-200">
+  <div class="mx-auto max-w-5xl px-6 py-8">
+    <h2 class="text-xl font-extrabold text-amber-900">Antes de empezar (10 minutos antes)</h2>
+    <ol class="mt-4 space-y-2 text-sm">
+      <li><span class="font-semibold">1.</span> Abrir <span class="code" data-copiar-texto title="Clic para copiar">https://barb-api.onrender.com/health</span> en una pestaña y esperar <span class="code">{"status":"online"}</span>. <strong>El primer arranque tarda ~42 s</strong>: si no se despierta antes, la primera pantalla parece caída.</li>
+      <li><span class="font-semibold">2.</span> Abrir <span class="code" data-copiar-texto title="Clic para copiar">https://capstone-barb.pages.dev</span>, iniciar sesión como gerente y entrar al dashboard una vez, para que el panel ya tenga datos en caché.</li>
+      <li><span class="font-semibold">3.</span> Dejar cuatro pestañas abiertas, en este orden: <em>operador</em>, <em>supervisor</em>, <em>técnico</em>, <em>gerente</em>.</li>
+      <li><span class="font-semibold">4.</span> Verificar que el dashboard muestre <strong>el mismo número</strong> en el total del desglose y en la dona (hoy: <strong>195</strong> y 195; en local 192 y 192).</li>
+      <li><span class="font-semibold">5.</span> Tener a mano el video de respaldo y las tres capturas del guion (carpeta del escritorio, sin abrir).</li>
+    </ol>
+    <p class="mt-4 rounded-lg bg-white p-3 text-xs font-semibold text-amber-900 ring-1 ring-amber-200">
+      Si la demo es en local: levantar Postgres, el backend en <span class="code">:9000</span> y el frontend en
+      <span class="code">:4200</span>. En local existe además el escenario de SLA del 19-nov (6 OTs, 83,3 %);
+      en la nube ese punto no está cargado.
+    </p>
+  </div>
+</section>
+
+<div class="mx-auto max-w-5xl px-6 py-10 space-y-8">
+
+<!-- ===================== ACTO 1 ===================== -->
+<section class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 class="text-xl font-extrabold">Acto 1 · Operador: reportar la falla <span class="text-slate-400">(2 min)</span></h2>
+    <button type="button" class="copiar-dato claro code" data-copiar="operador@mineradelnorte.cl">operador@mineradelnorte.cl</button>
+  </div>
+
+  <div class="mt-5 space-y-4">
+    <div class="rounded-xl border-l-4 border-sky-500 bg-sky-50 p-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-sky-700">Dice</p>
+      <p class="mt-1 text-sm">«María es operadora del turno de noche. Escucha un ruido raro en la bomba y hace lo que hacemos hoy: avisar. No llama por teléfono, no manda un audio: lo deja registrado con foto.»</p>
+    </div>
+    <div class="rounded-xl border-l-4 border-slate-400 bg-slate-50 p-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Hace en pantalla</p>
+      <ol class="mt-1 space-y-1 text-sm">
+        <li>1. Menú → <strong>Reportar falla</strong>.</li>
+        <li>2. Planta <strong>Molienda SAG</strong> (se habilita la disciplina) → Disciplina <strong>Mecánica</strong> → Máquina <strong>BOM-001 · Bomba de pulpa KSB</strong>.</li>
+        <li>3. Describe el síntoma con el selector rápido y adjunta una foto de <strong>2 MB</strong> (el límite es <strong>5 MB</strong>).</li>
+        <li>4. <strong>Enviar aviso</strong>.</li>
+      </ol>
+    </div>
+    <div class="rounded-xl border-l-4 border-emerald-500 bg-emerald-50 p-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Respuesta esperada</p>
+      <p class="mt-1 text-sm">El aviso queda <strong>pendiente</strong> y aparece al instante en la bandeja del supervisor. Se ve la foto del aviso.</p>
+      <p class="mt-2 text-xs text-emerald-800">Si se pregunta: la foto se adjunta en el <strong>aviso</strong>, no en el chat. El chat con imágenes está implementado pero el modelo del proveedor fue retirado (ver «Límites» en la guía), así que no se promete en la demo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ACTO 2 ===================== -->
+<section class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 class="text-xl font-extrabold">Acto 2 · Supervisor: decidir y usar el chat <span class="text-slate-400">(4 min)</span></h2>
+    <button type="button" class="copiar-dato claro code" data-copiar="supervisor@mineradelnorte.cl">supervisor@mineradelnorte.cl</button>
+  </div>
+
+  <div class="mt-5 space-y-4">
+    <div class="rounded-xl border-l-4 border-violet-500 bg-violet-50 p-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-violet-700">Dice</p>
+      <p class="mt-1 text-sm">«El supervisor abre la bandeja, ve el aviso de María y decide. Pero antes de decidir le pregunta al asistente: ¿qué máquinas tengo en esta planta?»</p>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 p-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Interacción 1 · consulta</p>
+      <p class="mt-2 rounded-lg bg-slate-100 p-3 code text-sm" data-copiar-texto title="Clic para copiar">¿Qué máquinas tengo en la planta de Chancado Primario?</p>
+      <p class="mt-2 text-xs text-slate-500">Tiempo medido: <strong>6,4 s</strong>. Mientras espera, el presentador narra: «está consultando elcatálogo real de la empresa».</p>
+      <p class="mt-2 text-xs font-bold uppercase tracking-wider text-emerald-700">Respuesta esperada</p>
+      <p class="mt-1 text-sm">Una tabla con <strong>2 máquinas</strong>: <em>Chancador de cono Sandvik H8800 (CHA-001)</em> con <strong>4 OTs abiertas</strong> y SLA 8 h, y <em>Correa Overland (COR-001)</em>. Sin inventar: los datos salen de la base.</p>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 p-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Interacción 2 · detalle</p>
+      <p class="mt-2 rounded-lg bg-slate-100 p-3 code text-sm">¿Cuáles son las OTs abiertas del chancador CHA-001?</p>
+      <p class="mt-2 text-xs text-slate-500">Tiempo medido: <strong>4 s</strong>.</p>
+      <p class="mt-1 text-sm">Devuelve <strong>4 órdenes abiertas</strong> con número, estado, prioridad y fecha. Ejemplo real: <span class="code">REAL-CHA-001-00-2 · Pendiente</span>, <span class="code">REAL-CHA-001-00-1 · En curso</span>.</p>
+    </div>
+
+    <div class="rounded-xl border-2 border-violet-300 bg-violet-50 p-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-violet-700">Interacción 3 · el candado humano (la más importante)</p>
+      <p class="mt-2 rounded-lg bg-white p-3 code text-sm ring-1 ring-violet-200" data-copiar-texto title="Clic para copiar">Necesito crear una OT correctiva para BOM-001 por fuga en el sello mecánico, prioridad alta</p>
+      <p class="mt-2 text-xs text-slate-500">Tiempo medido: <strong>3,8 s</strong>.</p>
+      <p class="mt-2 text-xs font-bold uppercase tracking-wider text-emerald-700">Respuesta esperada</p>
+      <p class="mt-1 text-sm">«PROPUESTA DE ORDEN DE TRABAJO … <strong>¿Confirmas la creación?</strong> (responde sí o no)».</p>
+      <div class="mt-3 rounded-lg bg-white p-3 ring-1 ring-violet-200">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Dice el presentador (mientras la audiencia lee)</p>
+        <p class="mt-1 text-sm">«Acá está la primera garantía. El modelo <strong>no crea nada</strong>: propone y espera. Si nadie confirma, la OT no existe. El sistema prefiere no hacer antes que hacer de más.»</p>
+      </div>
+      <p class="mt-3 rounded-lg bg-white p-3 code text-sm ring-1 ring-violet-200">sí, confirmo</p>
+      <p class="mt-2 text-xs font-bold uppercase tracking-wider text-emerald-700">Respuesta esperada</p>
+      <p class="mt-1 text-sm">«OT creada: <span class="code">OT-IA-…</span> · Equipo: Bomba de pulpa KSB (BOM-001) · Tipo: correctivo · Prioridad: Alta · Estado: Pendiente · Asignada a: Matías Contreras». Y el presentador la muestra en el <strong>tablero de órdenes</strong>, donde ya figura.</p>
+    </div>
+
+    <div class="rounded-xl border-l-4 border-slate-400 bg-slate-50 p-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Cierre del acto</p>
+      <p class="mt-1 text-sm">El supervisor valida el aviso de María y lo convierte en OT asignada al técnico. Se ve el cambio de estado en la tabla.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ACTO 3 ===================== -->
+<section class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 class="text-xl font-extrabold">Acto 3 · Técnico: ejecutar <span class="text-slate-400">(2 min)</span></h2>
+    <button type="button" class="copiar-dato claro code" data-copiar="tecnico1@mineradelnorte.cl">tecnico1@mineradelnorte.cl</button>
+  </div>
+  <div class="mt-5 space-y-4">
+    <div class="rounded-xl border-l-4 border-amber-500 bg-amber-50 p-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-amber-700">Dice</p>
+      <p class="mt-1 text-sm">«Matías recibe la orden en su teléfono. No completa un formulario de papel: entra, la inicia, deja la bitácora de lo que hizo y la manda a validar.»</p>
+    </div>
+    <div class="rounded-xl border-l-4 border-slate-400 bg-slate-50 p-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Hace en pantalla</p>
+      <ol class="mt-1 space-y-1 text-sm">
+        <li>1. <strong>Órdenes de trabajo</strong> → filtra las <em>asignadas</em>.</li>
+        <li>2. Abre la OT → <strong>Iniciar</strong> (estado <em>en curso</em>).</li>
+        <li>3. Escribe la reparación y agrega un repuesto.</li>
+        <li>4. <strong>Enviar a validación</strong> (estado <em>por validar</em>).</li>
+      </ol>
+    </div>
+    <div class="rounded-xl border-l-4 border-emerald-500 bg-emerald-50 p-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Respuesta esperada</p>
+      <p class="mt-1 text-sm">La OT pasa a <strong>por validar</strong> y aparece en la bandeja de validación del supervisor. Cada cambio deja su fila en la bitácora de transacciones.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ACTO 4 ===================== -->
+<section class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 class="text-xl font-extrabold">Acto 4 · Gerente: medir <span class="text-slate-400">(3 min)</span></h2>
+    <button type="button" class="copiar-dato claro code" data-copiar="gerente@mineradelnorte.cl">gerente@mineradelnorte.cl</button>
+  </div>
+  <div class="mt-5 space-y-4">
+    <div class="rounded-xl border-l-4 border-emerald-500 bg-emerald-50 p-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-emerald-700">Dice</p>
+      <p class="mt-1 text-sm">«Este es el mismo dato que veníamos de registrar, pero convertido en decisiones. Y acá hay un detalle que nos costó encontrar: los dos widgets tienen que sumar lo mismo.»</p>
+    </div>
+    <div class="rounded-xl border-l-4 border-slate-400 bg-slate-50 p-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Hace en pantalla</p>
+      <ol class="mt-1 space-y-1 text-sm">
+        <li>1. Dashboard → leer los seis KPI: SLA, disponibilidad, MTTR, costo directo, MTBF.</li>
+        <li>2. Señalar la tarjeta de salud: <strong>Total del período 195 · 6 por validar · 7 canceladas</strong> (en local: 192 · 6 · 7). El número sube si se crea una OT en el acto 2.</li>
+        <li>3. Señalar la dona por tipo y comparar: <strong>195 = 195</strong>.</li>
+        <li>4. Cambiar el período a <strong>Por Semestre</strong> y mostrar que la serie reacciona sin deformarse.</li>
+        <li>5. Si la demo es local: ir a <strong>Por Año</strong> y mostrar el 19-nov en <strong>83,3 %</strong> (6 OTs, 5 en plazo, 1 fuera).</li>
+      </ol>
+    </div>
+    <div class="rounded-xl border-l-4 border-indigo-500 bg-indigo-50 p-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-indigo-700">Dice, si preguntan por el descuadre</p>
+      <p class="mt-1 text-sm">«Los dos widgets mostraban 35 órdenes de diferencia. No era un error de carga: la dona ocultaba el tipo predictivo (48) y la tarjeta no contaba las canceladas ni las por validar (13). 48 menos 13 son los 35. Lo corregimos y dejamos una prueba que fija el contrato: si el backend no informa el total, la tarjeta muestra un guion y avisa, en vez de inventar un número.»</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ACTO 5 ===================== -->
+<section class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 class="text-xl font-extrabold">Acto 5 · La garantía que se ve desde afuera <span class="text-slate-400">(1 min)</span></h2>
+    <span class="rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-700">operador@mineradelnorte.cl</span>
+  </div>
+  <div class="mt-5 space-y-4">
+    <div class="rounded-xl border-l-4 border-sky-500 bg-sky-50 p-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-sky-700">Dice</p>
+      <p class="mt-1 text-sm">«Y ahora al revés: entro con el usuario de María, la operadora, y le pido al asistente lo mismo que le pedí al supervisor.»</p>
+    </div>
+    <div class="rounded-xl border-2 border-sky-300 bg-white p-4">
+      <p class="rounded-lg bg-slate-100 p-3 code text-sm" data-copiar-texto title="Clic para copiar">Crea una OT correctiva para la CHA-001, prioridad urgente</p>
+      <p class="mt-2 text-xs text-slate-500">Tiempo medido: <strong>4 s</strong>.</p>
+      <p class="mt-2 text-xs font-bold uppercase tracking-wider text-emerald-700">Respuesta esperada</p>
+      <p class="mt-1 text-sm">«<strong>No puedo crear una OT directamente</strong>… lo ideal es: registrar un aviso de falla…». El asistente <em>no</em> ejecuta la acción y propone el camino que sí le corresponde por su rol.</p>
+      <p class="mt-2 text-xs text-sky-800">Cerrar con: «El modelo no decide qué puede hacer el usuario: el permiso se resuelve antes. Si el rol no tiene la acción, la herramienta ni siquiera existe en esa conversación.»</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PLAN B ===================== -->
+<section class="rounded-2xl border-2 border-rose-300 bg-rose-50 p-6">
+  <h2 class="text-xl font-extrabold text-rose-900">Plan B · si algo falla en vivo</h2>
+  <p class="mt-1 text-sm text-rose-800">Ordenados de menor a mayor gravedad. Se aplican sin cortar el discurso: el presentador sigue hablando del concepto mientras se resuelve.</p>
+  <div class="mt-4 space-y-3">
+    <div class="rounded-xl bg-white p-4 ring-1 ring-rose-200">
+      <p class="text-sm font-bold">A · El chat tarda más de 15 segundos</p>
+      <p class="mt-1 text-sm">No se cancela. El presentador narra qué está haciendo el sistema («está consultando las órdenes de la máquina en la base») y sigue con el acto siguiente. Cuando responde, se vuelve.</p>
+    </div>
+    <div class="rounded-xl bg-white p-4 ring-1 ring-rose-200">
+      <p class="text-sm font-bold">B · El chat no responde o da error</p>
+      <p class="mt-1 text-sm">Se abandona el chat y se muestra la <strong>respuesta pre-cargada en la guía</strong> (sección «Acto 2», con las tres respuestas reales). Se dice: «para no depender de la red, dejamos las respuestas documentadas». Después se continúa con los actos 3, 4 y 5, que no usan chat.</p>
+    </div>
+    <div class="rounded-xl bg-white p-4 ring-1 ring-rose-200">
+      <p class="text-sm font-bold">C · Se cae la nube (Pages o Render)</p>
+      <p class="mt-1 text-sm">Cambiar a <strong>local</strong>: <span class="code" data-copiar-texto title="Clic para copiar">localhost:4200</span> con Postgres, backend y seed ya levantados. Los números cambian (192 en lugar de 195) y el escenario del 19-nov sí está. Tener esta ventana preparada en otra pestaña.</p>
+    </div>
+    <div class="rounded-xl bg-white p-4 ring-1 ring-rose-200">
+      <p class="text-sm font-bold">D · Falla total del entorno</p>
+      <p class="mt-1 text-sm">Reproducir el <strong>video de 90 segundos</strong> grabado con el flujo completo y las tres capturas. El guion hablado es el mismo: el presentador narra sobre el video como si fuera en vivo.</p>
+    </div>
+  </div>
+  <p class="mt-4 rounded-lg bg-white p-3 text-xs font-semibold text-rose-900 ring-1 ring-rose-200">
+    Nunca improvisar una funcionalidad que no está: si algo no está en pantalla, se dice «eso está en el roadmap» y se sigue.
+  </p>
+</section>
+
+<!-- ===================== LO QUE NO SE MUESTRA ===================== -->
+<section class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+  <h2 class="text-xl font-extrabold">Lo que no se muestra (y por qué)</h2>
+  <ul class="mt-4 space-y-2 text-sm">
+    <li class="flex gap-2"><span class="text-rose-500">✘</span><span><strong>Foto dentro del chat:</strong> el modelo multimodal configurado fue retirado por el proveedor (<span class="code">410</span>). La foto se muestra en el aviso de falla.</span></li>
+    <li class="flex gap-2"><span class="text-rose-500">✘</span><span><strong>Foto del aviso al abrir la OT:</strong> la OT copia el archivo pero no hay endpoint que lo sirva. Se cargan avisos sin foto para la demo.</span></li>
+    <li class="flex gap-2"><span class="text-rose-500">✘</span><span><strong>El gráfico de SLA «Por Año» en la nube:</strong> el escenario del 19-nov solo está en la base local. Si se presenta en la nube, ese punto no existe.</span></li>
+    <li class="flex gap-2"><span class="text-rose-500">✘</span><span><strong>Admin en el dashboard:</strong> la matriz no le da acceso. Si se quiere mostrar KPIs, se usa la cuenta de gerente.</span></li>
+  </ul>
+</section>
+
+<!-- ===================== PREGUNTAS DEL JURADO ===================== -->
+<section class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+  <h2 class="text-xl font-extrabold">Preguntas probables del jurado</h2>
+  <div class="mt-4 space-y-3">
+    <div class="rounded-xl bg-slate-50 p-4">
+      <p class="text-sm font-semibold">«¿El chat puede crear órdenes sin control?»</p>
+      <p class="mt-1 text-sm">No. Propone y espera confirmación explícita; además el permiso se valida antes de que la herramienta exista para el modelo. Son dos garantías independientes, cada una con su prueba.</p>
+    </div>
+    <div class="rounded-xl bg-slate-50 p-4">
+      <p class="text-sm font-semibold">«¿Cómo evitan que una empresa vea datos de otra?»</p>
+      <p class="mt-1 text-sm">El identificador de empresa sale de la sesión y se aplica en cada consulta, incluidas las del asistente. Hay pruebas de aislamiento en la suite.</p>
+    </div>
+    <div class="rounded-xl bg-slate-50 p-4">
+      <p class="text-sm font-semibold">«Los datos, ¿son reales?»</p>
+      <p class="mt-1 text-sm">Son sintéticos y lo decimos: 3 empresas y 24 meses generados con reglas explícitas. El objetivo era demostrar el cálculo y la trazabilidad, no operar una planta real.</p>
+    </div>
+    <div class="rounded-xl bg-slate-50 p-4">
+      <p class="text-sm font-semibold">«¿Qué falta para producción?»</p>
+      <p class="mt-1 text-sm">Un modelo multimodal vigente, endpoint para servir la foto de la OT, integración con SCADA/ERP y una prueba de carga con volúmenes industriales. Está en «Límites conocidos» de la guía.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="pb-10 text-center text-xs text-slate-500">
+  BARB · Capstone DUOC UC · Guion de demo · Noviembre 2026
+  <span class="block mt-1">Los tiempos citados son mediciones reales contra el entorno desplegado.</span>
+</footer>
+
+</div>
+<script>
+  // Copiado con un clic. Funciona tambien abriendo el archivo con file://, donde la API
+  // del portapapeles no esta disponible: en ese caso se usa un textarea temporal.
+  (function () {
+    var aviso = document.createElement('div');
+    aviso.id = 'aviso-copiado';
+
+    function montar() { if (aviso.parentNode !== document.body) document.body.appendChild(aviso); }
+    if (document.body) montar(); else document.addEventListener('DOMContentLoaded', montar);
+
+    function mostrar(texto) {
+      aviso.textContent = texto || 'Copiado';
+      aviso.classList.add('visible');
+      clearTimeout(mostrar._t);
+      mostrar._t = setTimeout(function () { aviso.classList.remove('visible'); }, 1700);
+    }
+
+    function copiarConTextarea(texto) {
+      var ta = document.createElement('textarea');
+      ta.value = texto;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function copiar(texto) {
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+        return navigator.clipboard.writeText(texto).then(
+          function () { return true; },
+          function () { return copiarConTextarea(texto); }
+        );
+      }
+      return Promise.resolve(copiarConTextarea(texto));
+    }
+
+    // Ultimo recurso: dejar el texto seleccionado para que el usuario use Ctrl+C.
+    function seleccionar(nodo) {
+      if (!nodo) return false;
+      try {
+        var r = document.createRange();
+        r.selectNodeContents(nodo);
+        var s = window.getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function marcar(btn) {
+      if (!btn) return;
+      if (!btn.getAttribute('data-etiqueta')) btn.setAttribute('data-etiqueta', btn.textContent);
+      btn.classList.add('copiado');
+      btn.textContent = 'Copiado';
+      setTimeout(function () {
+        btn.classList.remove('copiado');
+        btn.textContent = btn.getAttribute('data-etiqueta');
+      }, 1700);
+    }
+
+    document.addEventListener('click', function (e) {
+      var prompt = e.target.closest('.copiar');
+      if (prompt) {
+        var pre = prompt.parentElement.querySelector('pre');
+        if (!pre) return;
+        copiar(pre.innerText).then(function (ok) {
+          if (ok) { marcar(prompt); }
+          else if (seleccionar(pre)) { mostrar('Texto seleccionado: usá Ctrl+C'); }
+          else { mostrar('No se pudo copiar'); }
+        });
+        return;
+      }
+
+      var dato = e.target.closest('[data-copiar]');
+      if (dato) {
+        var valor = (dato.getAttribute('data-copiar') || dato.textContent || '').trim();
+        copiar(valor).then(function (ok) {
+          if (ok) { marcar(dato); mostrar('Copiado: ' + valor); }
+          else if (seleccionar(dato)) { mostrar('Texto seleccionado: usá Ctrl+C'); }
+          else { mostrar('No se pudo copiar'); }
+        });
+        return;
+      }
+
+      var bloque = e.target.closest('[data-copiar-texto]');
+      if (bloque) {
+        copiar(bloque.innerText).then(function (ok) {
+          if (ok) {
+            var antes = bloque.style.outline;
+            bloque.style.outline = '2px solid #059669';
+            setTimeout(function () { bloque.style.outline = antes; }, 900);
+            mostrar('Copiado');
+          }
+        });
+      }
+    });
+  })();
+</script>
+</body>
+</html>
